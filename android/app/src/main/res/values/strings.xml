@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UNCLE</string>
+    <string name="astr_branding">Powered by ASTR AI</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_upload">Frame Upload Service</string>
+    <string name="notification_channel_websocket">WebSocket Connection</string>
+    <string name="notification_upload_title">UNCLE Monitoring Active</string>
+    <string name="notification_upload_text">Streaming frames to server…</string>
+    <string name="notification_websocket_title">UNCLE Connected</string>
+</resources>

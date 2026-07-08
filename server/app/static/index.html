@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNCLE — Traffic Enforcement Command Center</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js for Live Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet.js for GPS Geographic Mapping -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Centralized Stylesheet -->
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+
+<body>
+
+    <!-- MAIN APP SHELL -->
+    <div id="app-shell">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="brand-side">
+                <span class="logo-shield">🛡️</span>
+                <div class="brand-text">
+                    <h1>UNCLE</h1>
+                    <p>Enforcement Center</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-view="overview">
+                    <span class="icon">📊</span> Overview
+                </button>
+                <button class="nav-item" data-view="devices">
+                    <span class="icon">📱</span> Devices
+                </button>
+                <button class="nav-item" data-view="violations">
+                    <span class="icon">🚨</span> Infractions
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle-btn" class="theme-toggle-btn">
+                    <span class="theme-icon">🌙</span>
+                    <span class="theme-text">Dark Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT CONTAINER -->
+        <main class="main-content">
+            <!-- TOP HEADER -->
+            <header class="top-header">
+                <div class="header-title-group">
+                    <h2 id="view-title">Dashboard Overview</h2>
+                    <span class="header-subtitle" id="view-subtitle">Real-time traffic enforcement intelligence</span>
+                </div>
+                <div class="header-actions">
+                    <div class="system-health-badge">
+                        <span class="status-indicator online"></span>
+                        <span class="status-text">Server Operational</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- VIEW: OVERVIEW -->
+                <section id="view-overview" class="dashboard-view active">
+                    <!-- REAL METRICS STAT CARDS GRID -->
+                    <div class="stats-grid">
+                        <div class="stat-card blue">
+                            <div class="stat-info">
+                                <span class="stat-label">Active Devices</span>
+                                <h3 id="stat-devices"><span class="skeleton-text"></span></h3>
+                            </div>
+                            <div class="stat-icon">📱</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="stat-info">
+                                <span class="stat-label">Total Infractions</span>
+                                <h3 id="stat-violations"><span class="skeleton-text"></span></h3>
+                            </div>
+                            <div class="stat-icon">🚨</div>
+                        </div>
+                        <div class="stat-card orange">
+                            <div class="stat-info">
+                                <span class="stat-label">Pending Review</span>
+                                <h3 id="stat-unvalidated"><span class="skeleton-text"></span></h3>
+                            </div>
+                            <div class="stat-icon">⏳</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-info">
+                                <span class="stat-label">Frames Processed</span>
+                                <h3 id="stat-frames"><span class="skeleton-text"></span></h3>
+                            </div>
+                            <div class="stat-icon">🎞️</div>
+                        </div>
+                    </div>
+
+                    <!-- GEOGRAPHIC MAP & LIVE INFRACTION STREAM -->
+                    <div class="dash-grid">
+                        <div class="card map-card">
+                            <div class="card-header">
+                                <h3>Geographic Infraction Hotspots</h3>
+                                <span class="card-badge">Live GPS</span>
+                            </div>
+                            <div id="violation-map" class="map-container"></div>
+                        </div>
+                        <div class="card feed-card">
+                            <div class="card-header">
+                                <h3>Live Infraction Stream</h3>
+                                <button id="refresh-feed-btn" class="btn-refresh-sm">🔄 Refresh</button>
+                            </div>
+                            <div id="recent-feed" class="feed-container">
+                                <!-- Dynamically rendered from API -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INFRACTION ANALYTICS CHART -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Infractions Distribution by Violation Type</h3>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="type-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: DEVICES -->
+                <section id="view-devices" class="dashboard-view">
+                    <div class="card">
+                        <div class="table-header">
+                            <div>
+                                <h3>Enforcement Hardware Directory</h3>
+                                <p class="table-subtitle">Manage registered edge devices, mobile cameras, and status controls.</p>
+                            </div>
+                            <button id="refresh-devices-btn" class="btn-refresh">🔄 Refresh Devices</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Device ID</th>
+                                        <th>Device Name</th>
+                                        <th>Registered At</th>
+                                        <th>Last Active</th>
+                                        <th>Status</th>
+                                        <th>Access Control</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="devices-table-body">
+                                    <!-- Dynamically loaded rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: VIOLATIONS -->
+                <section id="view-violations" class="dashboard-view">
+                    <div class="card">
+                        <div class="table-header filters-header">
+                            <div>
+                                <h3>Infraction Evidence Directory</h3>
+                                <p class="table-subtitle">Review captured evidence, license plates, and validate citations.</p>
+                            </div>
+                            <div class="filters">
+                                <div class="filter-group">
+                                    <label for="filter-type">Violation Type:</label>
+                                    <select id="filter-type">
+                                        <option value="">All Infractions</option>
+                                        <option value="No Helmet">No Helmet</option>
+                                        <option value="Triple Riding">Triple Riding</option>
+                                        <option value="Wrong Lane">Wrong Lane</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group">
+                                    <label for="filter-status">Review Status:</label>
+                                    <select id="filter-status">
+                                        <option value="">All Statuses</option>
+                                        <option value="unvalidated">Pending Review</option>
+                                        <option value="validated">Validated</option>
+                                    </select>
+                                </div>
+                                <div class="filter-group" style="align-self: flex-end;">
+                                    <button id="btn-export-violations" class="btn-refresh-sm" style="height: 38px; padding: 0 16px; border-radius: 8px;">Export CSV</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Capture Timestamp</th>
+                                        <th>Device Source</th>
+                                        <th>Violation Type</th>
+                                        <th>AI Confidence</th>
+                                        <th>Plate Number</th>
+                                        <th>Review Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="violations-table-body">
+                                    <!-- Dynamically loaded rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- INFRACTION EVIDENCE DETAILS MODAL -->
+    <div id="details-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <h3>Infraction Citation Review #<span id="modal-viol-id"></span></h3>
+                    <span id="modal-status-pill" class="pill"></span>
+                </div>
+                <button id="close-modal-btn" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <!-- Left Column: Infraction Metadata & Crops -->
+                    <div class="details-section">
+                        <h4 class="section-title">Telemetry & Detection Analysis</h4>
+                        <div class="info-grid">
+                            <div class="info-block">
+                                <span class="label">Violation Type</span>
+                                <span class="value text-accent" id="modal-viol-type">--</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">AI Confidence</span>
+                                <span class="value" id="modal-confidence">--</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">License Plate</span>
+                                <span class="value plate-box" id="modal-plate">--</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">Camera Device</span>
+                                <span class="value" id="modal-device">--</span>
+                            </div>
+                            <div class="info-block">
+                                <span class="label">Capture Time</span>
+                                <span class="value" id="modal-time">--</span>
+                            </div>
+                            <div class="info-block full-width">
+                                <span class="label">GPS Coordinates</span>
+                                <span class="value" id="modal-gps">--</span>
+                            </div>
+                        </div>
+
+                        <h4 class="section-title" style="margin-top:20px;">AI Target Crops</h4>
+                        <div class="crops-container">
+                            <div class="crop-box">
+                                <span class="crop-label">Vehicle Crop</span>
+                                <div class="crop-img-wrapper">
+                                    <img id="crop-vehicle" src="" alt="Vehicle Crop">
+                                </div>
+                            </div>
+                            <div class="crop-box">
+                                <span class="crop-label">Plate Crop</span>
+                                <div class="crop-img-wrapper">
+                                    <img id="crop-plate" src="" alt="Plate Crop">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button id="btn-approve-viol" class="btn-action approve">Approve &amp; Issue Citation</button>
+                            <button id="btn-reject-viol" class="btn-action reject">Reject Infraction</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: High-Res Evidence Frame Viewers -->
+                    <div class="media-section">
+                        <div class="tab-header">
+                            <button class="tab-btn active" data-tab="annotated">AI Overlay Frame</button>
+                            <button class="tab-btn" data-tab="original">Original Sensor Frame</button>
+                        </div>
+                        <div class="tab-content active" id="tab-annotated">
+                            <div class="img-frame-container">
+                                <img id="img-annotated" src="" alt="Annotated Evidence Frame">
+                            </div>
+                        </div>
+                        <div class="tab-content" id="tab-original">
+                            <div class="img-frame-container">
+                                <img id="img-original" src="" alt="Original Sensor Frame">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js?v=3"></script>
+</body>
+
+</html>

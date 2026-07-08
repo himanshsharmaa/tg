@@ -1,0 +1,12 @@
+{
+  "active_model": "plate_rider_no_helmet_model",
+  "models": [
+    {
+      "key": "plate_rider_no_helmet_model",
+      "name": "plate_rider_no_helmet_model",
+      "type": "onnx",
+      "version": "1.0.0",
+      "weights_path": "storage/models/final_model.onnx"
+    }
+  ]
+}

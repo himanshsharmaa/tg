@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Network Security Config for UNCLE App
+  - Disables cleartext traffic in production
+  - Certificate pinning configured for production (replace SHA-256 pins with real ones)
+  - Debug builds allow all connections for development
+-->
+<network-security-config>
+
+    <!-- Base config: disable cleartext for all domains -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Allow cleartext for local development addresses -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">127.0.0.1</domain>
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <domain includeSubdomains="true">localhost</domain>
+        <!-- Local network IPs for USB/WiFi debugging -->
+        <domain includeSubdomains="true">192.168.1.15</domain>
+        <domain includeSubdomains="true">192.168.48.1</domain>
+        <domain includeSubdomains="true">10.46.194.175</domain>
+        <domain includeSubdomains="true">10.0.0.1</domain>
+        <!-- Allow entire 192.168.x.x range for LAN -->
+        <domain includeSubdomains="true">192.168.0.1</domain>
+    </domain-config>
+
+    <!-- Production API domain — replace pins with real SHA-256 before release -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">uncle.gov.in</domain>
+        <pin-set expiration="2026-12-31">
+            <!-- Primary pin: sha256/BASE64_OF_REAL_CERT_SHA256_HERE -->
+            <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</pin>
+            <!-- Backup pin -->
+            <pin digest="SHA-256">BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=</pin>
+        </pin-set>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- OSMDroid tile servers (cleartext NOT allowed, HTTPS only) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">tile.openstreetmap.org</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- Debug: allow all (only active in debug builds) -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+
+</network-security-config>

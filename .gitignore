@@ -1,0 +1,66 @@
+# Gradle and Android build files
+.gradle/
+build/
+app/build/
+.kotlin/
+.pytest_cache/
+.cxx/
+captures/
+*.apk
+
+# Local configuration files (contains local SDK/keystore settings & server URLs)
+local.properties
+keystore.properties
+
+# Python cache & virtual environments
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+server/.env
+server/storage/logs/*.log
+server/storage/logs/*.zip
+server/uvicorn*.log
+
+# JVM crash logs
+hs_err_pid*.log
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+
+# Media & Models (ignore heavy model weights, datasets, video recordings, and images)
+*.onnx
+*.pb
+*.pt
+*.pth
+*.tflite
+*.h5
+*.pkl
+*.bin
+*.weights
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.zip
+*.tar.gz
+*.tar
+*.gz
+*.rar
+*.7z
+
+# Documentation
+docs/

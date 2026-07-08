@@ -1,0 +1,34 @@
+# xcodegen project spec for TrafficGuard
+# NOTE: Keep this minimal and compatible with xcodegen v2+.
+
+name: TrafficGuard
+options:
+  bundleIdPrefix: com.astr.uncle
+  xcodeVersion: "15.4"
+
+settings:
+  DEVELOPMENT_TEAM:
+  CODE_SIGN_ALLOWED: NO
+  CODE_SIGN_REQUIRED: NO
+  CODE_SIGN_IDENTITY: ""
+  CODE_SIGN_STYLE: Manual
+
+targets:
+  TrafficGuard:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+
+    sources:
+      - TrafficGuard
+
+    info:
+      path: TrafficGuard/Info.plist
+
+    settings:
+      base:
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGN_STYLE: Manual
+

@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "no_helmet": {
+      "enabled": true,
+      "confidence_threshold": 0.60,
+      "trigger_on_missing_helmet": true,
+      "distance_filter_enabled": false,
+      "secondary_model_verification_enabled": false,
+      "min_distance_meters": 3.0,
+      "max_distance_meters": 8.0,
+      "camera_calibration_constant": 1.75
+    },
+    "triple_riding": {
+      "enabled": true,
+      "confidence_threshold": 0.70,
+      "min_riders": 3
+    }
+  }
+}
